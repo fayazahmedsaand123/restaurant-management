@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\IngredientController as AdminIngredientController;
 use App\Http\Controllers\Admin\MenuItemController as AdminMenuItemController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\RestaurantTableController as AdminRestaurantTableController;
+use App\Http\Controllers\Admin\StockMovementController as AdminStockMovementController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -100,6 +102,20 @@ Route::middleware('auth')->group(function () {
             Route::post('tables/{table}', [AdminRestaurantTableController::class, 'update'])->name('tables.update');
             Route::patch('tables/{table}/status', [AdminRestaurantTableController::class, 'updateStatus'])->name('tables.status');
             Route::delete('tables/{table}', [AdminRestaurantTableController::class, 'destroy'])->name('tables.destroy');
+        });
+
+        Route::get('inventory/movements', [AdminStockMovementController::class, 'index'])
+            ->middleware('permission:view inventory')
+            ->name('inventory.movements.index');
+
+        Route::middleware('permission:manage inventory')->group(function () {
+            Route::get('inventory/ingredients', [AdminIngredientController::class, 'index'])->name('inventory.ingredients.index');
+            Route::get('inventory/ingredients/create', [AdminIngredientController::class, 'create'])->name('inventory.ingredients.create');
+            Route::post('inventory/ingredients', [AdminIngredientController::class, 'store'])->name('inventory.ingredients.store');
+            Route::get('inventory/ingredients/{ingredient}/edit', [AdminIngredientController::class, 'edit'])->name('inventory.ingredients.edit');
+            Route::post('inventory/ingredients/{ingredient}', [AdminIngredientController::class, 'update'])->name('inventory.ingredients.update');
+            Route::delete('inventory/ingredients/{ingredient}', [AdminIngredientController::class, 'destroy'])->name('inventory.ingredients.destroy');
+            Route::post('inventory/ingredients/{ingredient}/stock', [AdminIngredientController::class, 'recordStock'])->name('inventory.ingredients.stock');
         });
     });
 });

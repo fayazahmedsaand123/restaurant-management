@@ -17,8 +17,21 @@ const paymentStyles = {
     refunded: 'bg-slate-100 text-slate-600',
 };
 
+const stockStyles = {
+    in: 'bg-green-100 text-green-700',
+    out: 'bg-orange-100 text-orange-700',
+    adjustment: 'bg-blue-100 text-blue-700',
+    waste: 'bg-red-100 text-red-700',
+};
+
+const stylesByType = {
+    order: orderStyles,
+    payment: paymentStyles,
+    stock: stockStyles,
+};
+
 export default function StatusBadge({ status, type = 'order' }) {
-    const styles = type === 'payment' ? paymentStyles : orderStyles;
+    const styles = stylesByType[type] || orderStyles;
     const label = (status || '').replace(/_/g, ' ');
 
     return (

@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             LookupSeeder::class,
             RolePermissionSeeder::class,
             RestaurantDemoSeeder::class,
+            InventoryDemoSeeder::class,
         ]);
     }
 }

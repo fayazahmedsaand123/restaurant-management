@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
     Armchair,
+    ArrowLeftRight,
     ArrowUpRight,
     CalendarDays,
     ClipboardList,
@@ -9,6 +10,7 @@ import {
     LayoutDashboard,
     LogOut,
     Menu,
+    Package,
     User,
     UtensilsCrossed,
     X,
@@ -74,6 +76,25 @@ const sections = [
                 match: 'admin.tables.*',
                 icon: Armchair,
                 permission: 'manage tables',
+            },
+        ],
+    },
+    {
+        label: 'Inventory',
+        items: [
+            {
+                label: 'Ingredients',
+                routeName: 'admin.inventory.ingredients.index',
+                match: 'admin.inventory.ingredients.*',
+                icon: Package,
+                permission: 'manage inventory',
+            },
+            {
+                label: 'Stock Movements',
+                routeName: 'admin.inventory.movements.index',
+                match: 'admin.inventory.movements.*',
+                icon: ArrowLeftRight,
+                permission: 'view inventory',
             },
         ],
     },
