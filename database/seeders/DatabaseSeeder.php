@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -12,14 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             SettingsSeeder::class,
             LookupSeeder::class,
+            RolePermissionSeeder::class,
         ]);
-
-        User::query()->firstOrCreate(
-            ['email' => 'admin@restaurant.test'],
-            [
-                'name' => 'Restaurant Admin',
-                'password' => 'password',
-            ],
-        );
     }
 }
