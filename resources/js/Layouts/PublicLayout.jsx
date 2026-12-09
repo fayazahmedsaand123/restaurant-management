@@ -106,8 +106,8 @@ export default function PublicLayout({ settings = {}, children }) {
                     </nav>
 
                     <div className="flex items-center gap-2">
-                        <a
-                            href="/menu"
+                        <Link
+                            href={route('cart.index')}
                             className="relative rounded-full p-2.5 text-charcoal/70 transition hover:bg-charcoal/5 hover:text-brand"
                             aria-label="Cart"
                         >
@@ -117,7 +117,7 @@ export default function PublicLayout({ settings = {}, children }) {
                                     {count}
                                 </span>
                             )}
-                        </a>
+                        </Link>
                         <Link
                             href={route('login')}
                             className="hidden rounded-full px-4 py-2 text-sm font-medium text-charcoal/70 transition hover:text-brand sm:inline-flex"

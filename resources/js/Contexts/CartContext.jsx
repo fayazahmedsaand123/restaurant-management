@@ -39,6 +39,7 @@ export function CartProvider({ children }) {
                     ...prev,
                     {
                         id: dish.id,
+                        slug: dish.slug,
                         name: dish.name,
                         price: Number(dish.discount_price ?? dish.price),
                         image: dish.image,
@@ -55,13 +56,47 @@ export function CartProvider({ children }) {
         setItems((prev) => prev.filter((item) => item.id !== id));
     }, []);
 
+    const updateQty = useCallback((id, qty) => {
+        const nextQty = Math.max(1, Number(qty) || 1);
+        setItems((prev) =>
+            prev.map((item) => (item.id === id ? { ...item, qty: nextQty } : item)),
+        );
+    }, []);
+
+    const increment = useCallback((id) => {
+        setItems((prev) =>
+            prev.map((item) => (item.id === id ? { ...item, qty: item.qty + 1 } : item)),
+        );
+    }, []);
+
+    const decrement = useCallback((id) => {
+        setItems((prev) =>
+            prev.flatMap((item) => {
+                if (item.id !== id) return [item];
+                return item.qty <= 1 ? [] : [{ ...item, qty: item.qty - 1 }];
+            }),
+        );
+    }, []);
+
     const clear = useCallback(() => setItems([]), []);
 
     const count = items.reduce((sum, item) => sum + item.qty, 0);
     const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
 
     return (
-        <CartContext.Provider value={{ items, addItem, removeItem, clear, count, total }}>
+        <CartContext.Provider
+            value={{
+                items,
+                addItem,
+                removeItem,
+                updateQty,
+                increment,
+                decrement,
+                clear,
+                count,
+                total,
+            }}
+        >
             {children}
             {toast && (
                 <div className="fixed bottom-6 right-6 z-[100] flex items-center gap-2 rounded-xl bg-charcoal px-5 py-3 text-sm font-medium text-cream shadow-xl">
