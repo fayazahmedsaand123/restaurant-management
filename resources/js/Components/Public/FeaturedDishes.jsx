@@ -1,4 +1,5 @@
-import { Plus } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ArrowRight, Plus } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import { useCart } from '../../Contexts/CartContext';
 import { asset, formatPrice } from '../../lib/utils';
@@ -79,6 +80,15 @@ export default function FeaturedDishes({ dishes = [], currencySymbol = 'Rs' }) {
                             </article>
                         );
                     })}
+                </div>
+
+                <div className="mt-12 flex justify-center">
+                    <Link
+                        href={route('menu.index')}
+                        className="inline-flex items-center gap-2 rounded-full bg-charcoal px-6 py-3 text-sm font-semibold text-cream transition hover:bg-brand"
+                    >
+                        Explore Full Menu <ArrowRight size={16} />
+                    </Link>
                 </div>
             </div>
         </section>

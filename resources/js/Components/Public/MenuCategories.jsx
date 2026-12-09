@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import { asset } from '../../lib/utils';
@@ -18,9 +19,9 @@ export default function MenuCategories({ categories = [] }) {
 
                 <div className="mt-12 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3">
                     {categories.map((category) => (
-                        <a
+                        <Link
                             key={category.id}
-                            href="#menu"
+                            href={route('menu.index', { category: category.slug })}
                             className="group relative overflow-hidden rounded-2xl"
                         >
                             <img
@@ -43,7 +44,7 @@ export default function MenuCategories({ categories = [] }) {
                                     <ArrowUpRight size={16} />
                                 </span>
                             </div>
-                        </a>
+                        </Link>
                     ))}
                 </div>
             </div>

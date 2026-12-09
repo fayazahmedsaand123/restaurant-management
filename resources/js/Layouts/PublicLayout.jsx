@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     Camera,
     Clock,
@@ -16,13 +16,15 @@ import {
 } from 'lucide-react';
 import { useCart } from '../Contexts/CartContext';
 
+const sectionIds = ['home', 'about', 'reservations', 'contact'];
+
 const navLinks = [
-    { label: 'Home', href: '#home' },
-    { label: 'About', href: '#about' },
-    { label: 'Menu', href: '#menu' },
-    { label: 'Gallery', href: '#gallery' },
-    { label: 'Reservations', href: '#reservations' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'Home', type: 'section', href: '/', section: 'home' },
+    { label: 'About', type: 'section', href: '/#about', section: 'about' },
+    { label: 'Menu', type: 'page', href: '/menu', routeMatch: 'menu.*' },
+    { label: 'Gallery', type: 'page', href: '/gallery', routeMatch: 'gallery.*' },
+    { label: 'Reservations', type: 'section', href: '/#reservations', section: 'reservations' },
+    { label: 'Contact', type: 'section', href: '/#contact', section: 'contact' },
 ];
 
 const socials = [
@@ -34,27 +36,36 @@ const socials = [
 
 export default function PublicLayout({ settings = {}, children }) {
     const [mobileOpen, setMobileOpen] = useState(false);
-    const [active, setActive] = useState('home');
+    const [activeSection, setActiveSection] = useState('home');
     const { count } = useCart();
+    const { url } = usePage();
 
     const name = settings.restaurant_name || 'Saffron House';
+    const onHome = url === '/' || url.startsWith('/?');
 
     useEffect(() => {
-        const ids = navLinks.map((link) => link.href.slice(1));
+        if (!onHome) return undefined;
         const onScroll = () => {
             let current = 'home';
-            for (const id of ids) {
+            for (const id of sectionIds) {
                 const el = document.getElementById(id);
                 if (el && el.getBoundingClientRect().top <= 140) {
                     current = id;
                 }
             }
-            setActive(current);
+            setActiveSection(current);
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
         return () => window.removeEventListener('scroll', onScroll);
-    }, []);
+    }, [onHome]);
+
+    const isActive = (link) => {
+        if (link.type === 'page') {
+            return route().current(link.routeMatch);
+        }
+        return onHome && activeSection === link.section;
+    };
 
     return (
         <div className="min-h-screen bg-cream">
@@ -75,17 +86,19 @@ export default function PublicLayout({ settings = {}, children }) {
 
                     <nav className="hidden items-center gap-1 lg:flex">
                         {navLinks.map((link) => {
-                            const isActive = active === link.href.slice(1);
-                            return (
-                                <a
-                                    key={link.label}
-                                    href={link.href}
-                                    className={`rounded-full px-4 py-2 text-sm font-medium transition ${
-                                        isActive
-                                            ? 'bg-brand/10 text-brand'
-                                            : 'text-charcoal/70 hover:text-brand'
-                                    }`}
-                                >
+                            const active = isActive(link);
+                            const className = `rounded-full px-4 py-2 text-sm font-medium transition ${
+                                active
+                                    ? 'bg-brand/10 text-brand'
+                                    : 'text-charcoal/70 hover:text-brand'
+                            }`;
+
+                            return link.type === 'page' ? (
+                                <Link key={link.label} href={link.href} className={className}>
+                                    {link.label}
+                                </Link>
+                            ) : (
+                                <a key={link.label} href={link.href} className={className}>
                                     {link.label}
                                 </a>
                             );
@@ -94,7 +107,7 @@ export default function PublicLayout({ settings = {}, children }) {
 
                     <div className="flex items-center gap-2">
                         <a
-                            href="#menu"
+                            href="/menu"
                             className="relative rounded-full p-2.5 text-charcoal/70 transition hover:bg-charcoal/5 hover:text-brand"
                             aria-label="Cart"
                         >
@@ -112,7 +125,7 @@ export default function PublicLayout({ settings = {}, children }) {
                             Login
                         </Link>
                         <a
-                            href="#reservations"
+                            href="/menu"
                             className="hidden rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-cream transition hover:bg-brand-dark md:inline-flex"
                         >
                             Order Online
@@ -131,16 +144,29 @@ export default function PublicLayout({ settings = {}, children }) {
                 {mobileOpen && (
                     <div className="border-t border-charcoal/10 bg-cream px-6 py-4 lg:hidden">
                         <nav className="flex flex-col gap-1">
-                            {navLinks.map((link) => (
-                                <a
-                                    key={link.label}
-                                    href={link.href}
-                                    onClick={() => setMobileOpen(false)}
-                                    className="rounded-lg px-4 py-2.5 text-sm font-medium text-charcoal/80 transition hover:bg-charcoal/5 hover:text-brand"
-                                >
-                                    {link.label}
-                                </a>
-                            ))}
+                            {navLinks.map((link) =>
+                                link.type === 'page' ? (
+                                    <Link
+                                        key={link.label}
+                                        href={link.href}
+                                        onClick={() => setMobileOpen(false)}
+                                        className={`rounded-lg px-4 py-2.5 text-sm font-medium transition hover:bg-charcoal/5 hover:text-brand ${
+                                            isActive(link) ? 'text-brand' : 'text-charcoal/80'
+                                        }`}
+                                    >
+                                        {link.label}
+                                    </Link>
+                                ) : (
+                                    <a
+                                        key={link.label}
+                                        href={link.href}
+                                        onClick={() => setMobileOpen(false)}
+                                        className="rounded-lg px-4 py-2.5 text-sm font-medium text-charcoal/80 transition hover:bg-charcoal/5 hover:text-brand"
+                                    >
+                                        {link.label}
+                                    </a>
+                                ),
+                            )}
                             <div className="mt-2 flex items-center gap-3 border-t border-charcoal/10 pt-3">
                                 <Link
                                     href={route('login')}
@@ -149,7 +175,7 @@ export default function PublicLayout({ settings = {}, children }) {
                                     Login
                                 </Link>
                                 <a
-                                    href="#reservations"
+                                    href="/menu"
                                     onClick={() => setMobileOpen(false)}
                                     className="flex-1 rounded-lg bg-brand px-4 py-2.5 text-center text-sm font-semibold text-cream"
                                 >
@@ -235,7 +261,7 @@ export default function PublicLayout({ settings = {}, children }) {
                             </li>
                         </ul>
                         <a
-                            href="#reservations"
+                            href="/#reservations"
                             className="mt-5 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-cream transition hover:bg-brand-dark"
                         >
                             <UtensilsCrossed size={16} /> Book a Table

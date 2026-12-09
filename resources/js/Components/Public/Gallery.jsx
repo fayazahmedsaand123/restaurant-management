@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ArrowRight, X } from 'lucide-react';
 import SectionHeading from './SectionHeading';
 import { asset } from '../../lib/utils';
 
@@ -52,6 +53,15 @@ export default function Gallery({ images = [] }) {
                             </button>
                         );
                     })}
+                </div>
+
+                <div className="mt-10 flex justify-center">
+                    <Link
+                        href={route('gallery.index')}
+                        className="inline-flex items-center gap-2 rounded-full border border-charcoal/15 bg-white px-6 py-3 text-sm font-semibold text-charcoal transition hover:border-brand hover:text-brand"
+                    >
+                        View Full Gallery <ArrowRight size={16} />
+                    </Link>
                 </div>
             </div>
 

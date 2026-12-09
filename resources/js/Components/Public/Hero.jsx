@@ -29,12 +29,12 @@ export default function Hero({ settings = {} }) {
                     </p>
 
                     <div className="mt-9 flex flex-wrap items-center gap-3">
-                        <a
-                            href="#menu"
+                        <Link
+                            href={route('menu.index')}
                             className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-cream transition hover:bg-brand-dark"
                         >
                             View Our Menu <ArrowRight size={16} />
-                        </a>
+                        </Link>
                         <a
                             href="#reservations"
                             className="inline-flex items-center gap-2 rounded-full border border-cream/30 px-6 py-3.5 text-sm font-semibold text-cream transition hover:bg-cream/10"
@@ -42,7 +42,7 @@ export default function Hero({ settings = {} }) {
                             <CalendarDays size={16} /> Book a Table
                         </a>
                         <Link
-                            href={route('login')}
+                            href={route('menu.index')}
                             className="inline-flex items-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-cream/80 transition hover:text-cream"
                         >
                             Order Online

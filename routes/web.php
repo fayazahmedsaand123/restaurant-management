@@ -5,12 +5,19 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('menu', [MenuController::class, 'index'])->name('menu.index');
+Route::get('menu/{menuItem:slug}', [MenuController::class, 'show'])->name('menu.show');
+
+Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
 
 Route::post('reservations', [ReservationController::class, 'store'])->name('reservations.store');
 Route::post('contact', [ContactController::class, 'store'])->name('contact.store');
