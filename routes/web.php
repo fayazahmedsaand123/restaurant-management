@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\MenuItemController as AdminMenuItemController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
+use App\Http\Controllers\Admin\RestaurantTableController as AdminRestaurantTableController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -83,6 +85,21 @@ Route::middleware('auth')->group(function () {
             Route::delete('menu-items/{menuItem}', [AdminMenuItemController::class, 'destroy'])->name('menu-items.destroy');
             Route::patch('menu-items/{menuItem}/availability', [AdminMenuItemController::class, 'toggleAvailability'])->name('menu-items.availability');
             Route::patch('menu-items/{menuItem}/featured', [AdminMenuItemController::class, 'toggleFeatured'])->name('menu-items.featured');
+        });
+
+        Route::middleware('permission:manage reservations')->group(function () {
+            Route::get('reservations', [AdminReservationController::class, 'index'])->name('reservations.index');
+            Route::patch('reservations/{reservation}/status', [AdminReservationController::class, 'updateStatus'])->name('reservations.status');
+            Route::patch('reservations/{reservation}/table', [AdminReservationController::class, 'assignTable'])->name('reservations.table');
+            Route::delete('reservations/{reservation}', [AdminReservationController::class, 'destroy'])->name('reservations.destroy');
+        });
+
+        Route::middleware('permission:manage tables')->group(function () {
+            Route::get('tables', [AdminRestaurantTableController::class, 'index'])->name('tables.index');
+            Route::post('tables', [AdminRestaurantTableController::class, 'store'])->name('tables.store');
+            Route::post('tables/{table}', [AdminRestaurantTableController::class, 'update'])->name('tables.update');
+            Route::patch('tables/{table}/status', [AdminRestaurantTableController::class, 'updateStatus'])->name('tables.status');
+            Route::delete('tables/{table}', [AdminRestaurantTableController::class, 'destroy'])->name('tables.destroy');
         });
     });
 });

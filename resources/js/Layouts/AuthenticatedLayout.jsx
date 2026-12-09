@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Armchair,
     ArrowUpRight,
+    CalendarDays,
     ClipboardList,
     FolderTree,
     LayoutDashboard,
@@ -53,6 +55,25 @@ const sections = [
                 match: 'admin.menu-items.*',
                 icon: UtensilsCrossed,
                 permission: 'manage menu',
+            },
+        ],
+    },
+    {
+        label: 'Front of House',
+        items: [
+            {
+                label: 'Reservations',
+                routeName: 'admin.reservations.index',
+                match: 'admin.reservations.*',
+                icon: CalendarDays,
+                permission: 'manage reservations',
+            },
+            {
+                label: 'Tables',
+                routeName: 'admin.tables.index',
+                match: 'admin.tables.*',
+                icon: Armchair,
+                permission: 'manage tables',
             },
         ],
     },
