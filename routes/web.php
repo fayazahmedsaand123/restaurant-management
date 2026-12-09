@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -44,9 +45,26 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])
+        ->middleware('permission:view dashboard')
+        ->name('dashboard');
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('orders', [AdminOrderController::class, 'index'])
+            ->middleware('permission:view orders')
+            ->name('orders.index');
+        Route::get('orders/{order}', [AdminOrderController::class, 'show'])
+            ->middleware('permission:view orders')
+            ->name('orders.show');
+        Route::patch('orders/{order}/status', [AdminOrderController::class, 'updateStatus'])
+            ->middleware('permission:manage orders')
+            ->name('orders.status');
+        Route::patch('orders/{order}/payment', [AdminOrderController::class, 'updatePayment'])
+            ->middleware('permission:manage orders')
+            ->name('orders.payment');
+    });
 });

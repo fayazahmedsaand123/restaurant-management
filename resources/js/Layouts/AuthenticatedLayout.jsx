@@ -1,72 +1,233 @@
+import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutDashboard, LogOut, User, UtensilsCrossed } from 'lucide-react';
+import {
+    ArrowUpRight,
+    ClipboardList,
+    LayoutDashboard,
+    LogOut,
+    Menu,
+    User,
+    UtensilsCrossed,
+    X,
+} from 'lucide-react';
 
-export default function AuthenticatedLayout({ title, children }) {
+const sections = [
+    {
+        label: 'Overview',
+        items: [
+            {
+                label: 'Dashboard',
+                routeName: 'dashboard',
+                match: 'dashboard',
+                icon: LayoutDashboard,
+                permission: 'view dashboard',
+            },
+        ],
+    },
+    {
+        label: 'Operations',
+        items: [
+            {
+                label: 'Orders',
+                routeName: 'admin.orders.index',
+                match: 'admin.orders.*',
+                icon: ClipboardList,
+                permission: 'view orders',
+            },
+        ],
+    },
+    {
+        label: 'Account',
+        items: [
+            {
+                label: 'Profile',
+                routeName: 'profile.edit',
+                match: 'profile.*',
+                icon: User,
+            },
+        ],
+    },
+];
+
+function initials(name = '') {
+    return name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase())
+        .join('');
+}
+
+function SidebarContent({ onNavigate }) {
     const { auth } = usePage().props;
     const user = auth?.user;
     const roles = auth?.roles ?? [];
+    const permissions = auth?.permissions ?? [];
 
-    const nav = [
-        { label: 'Dashboard', href: route('dashboard'), icon: LayoutDashboard, active: route().current('dashboard') },
-        { label: 'Profile', href: route('profile.edit'), icon: User, active: route().current('profile.*') },
-    ];
+    const can = (permission) => !permission || permissions.includes(permission);
+
+    const navSections = sections
+        .map((section) => ({
+            ...section,
+            items: section.items.filter((item) => can(item.permission)),
+        }))
+        .filter((section) => section.items.length > 0);
+
+    return (
+        <div className="flex h-full flex-col bg-charcoal text-cream">
+            <div className="flex items-center gap-3 border-b border-cream/10 px-6 py-5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-cream">
+                    <UtensilsCrossed size={20} />
+                </span>
+                <div>
+                    <p className="font-serif text-lg font-semibold leading-tight">Saffron House</p>
+                    <p className="text-[11px] uppercase tracking-widest text-cream/40">
+                        Admin Panel
+                    </p>
+                </div>
+            </div>
+
+            <nav className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
+                {navSections.map((section) => (
+                    <div key={section.label}>
+                        <p className="px-3 text-[11px] font-semibold uppercase tracking-widest text-cream/35">
+                            {section.label}
+                        </p>
+                        <div className="mt-2 space-y-1">
+                            {section.items.map((item) => {
+                                const active = route().current(item.match);
+                                return (
+                                    <Link
+                                        key={item.label}
+                                        href={route(item.routeName)}
+                                        onClick={onNavigate}
+                                        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                                            active
+                                                ? 'bg-brand text-cream shadow-sm'
+                                                : 'text-cream/65 hover:bg-cream/10 hover:text-cream'
+                                        }`}
+                                    >
+                                        <item.icon size={18} />
+                                        {item.label}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </div>
+                ))}
+            </nav>
+
+            <div className="border-t border-cream/10 p-4">
+                <a
+                    href={route('home')}
+                    className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-cream/65 transition hover:bg-cream/10 hover:text-cream"
+                >
+                    <span className="flex items-center gap-3">
+                        <ArrowUpRight size={18} /> View Website
+                    </span>
+                </a>
+
+                <div className="mt-3 flex items-center gap-3 rounded-xl bg-cream/5 px-3 py-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-charcoal">
+                        {initials(user?.name)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-cream">{user?.name}</p>
+                        <p className="truncate text-xs text-cream/50">
+                            {roles.length ? roles.join(', ') : 'No role'}
+                        </p>
+                    </div>
+                    <Link
+                        href={route('logout')}
+                        method="post"
+                        as="button"
+                        className="rounded-lg p-2 text-cream/50 transition hover:bg-brand/20 hover:text-cream"
+                        aria-label="Logout"
+                    >
+                        <LogOut size={16} />
+                    </Link>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default function AuthenticatedLayout({ title, children }) {
+    const { auth, flash = {} } = usePage().props;
+    const user = auth?.user;
+    const [open, setOpen] = useState(false);
 
     return (
         <div className="min-h-screen bg-cream">
-            <header className="border-b border-charcoal/10 bg-white">
-                <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-                    <Link href={route('dashboard')} className="flex items-center gap-2">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-cream">
-                            <UtensilsCrossed size={18} />
-                        </span>
-                        <span className="font-serif text-lg font-semibold text-charcoal">
-                            Saffron House
-                        </span>
-                    </Link>
+            <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 lg:block">
+                <SidebarContent />
+            </aside>
 
-                    <nav className="flex items-center gap-1">
-                        {nav.map((item) => (
-                            <Link
-                                key={item.label}
-                                href={item.href}
-                                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${
-                                    item.active
-                                        ? 'bg-brand/10 text-brand'
-                                        : 'text-charcoal/70 hover:bg-charcoal/5 hover:text-charcoal'
-                                }`}
-                            >
-                                <item.icon size={16} />
-                                <span className="hidden sm:inline">{item.label}</span>
-                            </Link>
-                        ))}
-                    </nav>
-
-                    <div className="flex items-center gap-3">
-                        <div className="hidden text-right sm:block">
-                            <p className="text-sm font-medium text-charcoal">{user?.name}</p>
-                            <p className="text-xs text-charcoal/50">
-                                {roles.length ? roles.join(', ') : 'No role'}
-                            </p>
-                        </div>
-                        <Link
-                            href={route('logout')}
-                            method="post"
-                            as="button"
-                            className="flex items-center gap-2 rounded-lg border border-charcoal/15 px-3 py-2 text-sm font-medium text-charcoal/70 transition hover:border-brand hover:text-brand"
+            {open && (
+                <div className="fixed inset-0 z-50 lg:hidden">
+                    <div
+                        className="absolute inset-0 bg-charcoal/60 backdrop-blur-sm"
+                        onClick={() => setOpen(false)}
+                    />
+                    <aside className="absolute inset-y-0 left-0 w-72 shadow-2xl">
+                        <button
+                            type="button"
+                            onClick={() => setOpen(false)}
+                            className="absolute right-3 top-4 z-10 rounded-lg p-2 text-cream/60 transition hover:bg-cream/10 hover:text-cream"
+                            aria-label="Close menu"
                         >
-                            <LogOut size={16} />
-                            <span className="hidden sm:inline">Logout</span>
-                        </Link>
-                    </div>
+                            <X size={18} />
+                        </button>
+                        <SidebarContent onNavigate={() => setOpen(false)} />
+                    </aside>
                 </div>
-            </header>
+            )}
 
-            <main className="mx-auto max-w-6xl px-6 py-10">
-                {title && (
-                    <h1 className="mb-6 font-serif text-2xl font-bold text-charcoal">{title}</h1>
-                )}
-                {children}
-            </main>
+            <div className="lg:pl-64">
+                <header className="sticky top-0 z-30 border-b border-charcoal/10 bg-cream/85 backdrop-blur">
+                    <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+                        <div className="flex items-center gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setOpen(true)}
+                                className="rounded-lg border border-charcoal/15 bg-white p-2 text-charcoal lg:hidden"
+                                aria-label="Open menu"
+                            >
+                                <Menu size={18} />
+                            </button>
+                            <h1 className="font-serif text-xl font-bold text-charcoal sm:text-2xl">
+                                {title}
+                            </h1>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                            <div className="hidden text-right sm:block">
+                                <p className="text-sm font-semibold text-charcoal">{user?.name}</p>
+                                <p className="text-xs text-charcoal/50">
+                                    {(auth?.roles ?? []).join(', ') || 'No role'}
+                                </p>
+                            </div>
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-charcoal text-sm font-bold text-cream">
+                                {initials(user?.name)}
+                            </span>
+                        </div>
+                    </div>
+                </header>
+
+                <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                    {flash.success && (
+                        <div className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
+                            {flash.success}
+                        </div>
+                    )}
+                    {flash.error && (
+                        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                            {flash.error}
+                        </div>
+                    )}
+                    {children}
+                </main>
+            </div>
         </div>
     );
 }
