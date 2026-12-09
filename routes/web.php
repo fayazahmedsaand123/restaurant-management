@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\MenuItemController as AdminMenuItemController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -66,5 +68,21 @@ Route::middleware('auth')->group(function () {
         Route::patch('orders/{order}/payment', [AdminOrderController::class, 'updatePayment'])
             ->middleware('permission:manage orders')
             ->name('orders.payment');
+
+        Route::middleware('permission:manage menu')->group(function () {
+            Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+            Route::post('categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+            Route::post('categories/{category}', [AdminCategoryController::class, 'update'])->name('categories.update');
+            Route::delete('categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+
+            Route::get('menu-items', [AdminMenuItemController::class, 'index'])->name('menu-items.index');
+            Route::get('menu-items/create', [AdminMenuItemController::class, 'create'])->name('menu-items.create');
+            Route::post('menu-items', [AdminMenuItemController::class, 'store'])->name('menu-items.store');
+            Route::get('menu-items/{menuItem}/edit', [AdminMenuItemController::class, 'edit'])->name('menu-items.edit');
+            Route::post('menu-items/{menuItem}', [AdminMenuItemController::class, 'update'])->name('menu-items.update');
+            Route::delete('menu-items/{menuItem}', [AdminMenuItemController::class, 'destroy'])->name('menu-items.destroy');
+            Route::patch('menu-items/{menuItem}/availability', [AdminMenuItemController::class, 'toggleAvailability'])->name('menu-items.availability');
+            Route::patch('menu-items/{menuItem}/featured', [AdminMenuItemController::class, 'toggleFeatured'])->name('menu-items.featured');
+        });
     });
 });

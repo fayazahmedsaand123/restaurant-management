@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowUpRight,
     ClipboardList,
+    FolderTree,
     LayoutDashboard,
     LogOut,
     Menu,
@@ -33,6 +34,25 @@ const sections = [
                 match: 'admin.orders.*',
                 icon: ClipboardList,
                 permission: 'view orders',
+            },
+        ],
+    },
+    {
+        label: 'Menu',
+        items: [
+            {
+                label: 'Categories',
+                routeName: 'admin.categories.index',
+                match: 'admin.categories.*',
+                icon: FolderTree,
+                permission: 'manage menu',
+            },
+            {
+                label: 'Menu Items',
+                routeName: 'admin.menu-items.index',
+                match: 'admin.menu-items.*',
+                icon: UtensilsCrossed,
+                permission: 'manage menu',
             },
         ],
     },
