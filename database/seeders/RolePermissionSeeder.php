@@ -34,6 +34,7 @@ class RolePermissionSeeder extends Seeder
             'manage payments',
             'view reports',
             'manage offers',
+            'manage gallery',
             'manage reviews',
             'manage settings',
             'manage users',
@@ -50,7 +51,7 @@ class RolePermissionSeeder extends Seeder
                 'view dashboard', 'manage orders', 'view orders', 'manage tables',
                 'manage reservations', 'manage menu', 'view menu', 'manage customers',
                 'manage inventory', 'view inventory', 'manage suppliers', 'manage purchases',
-                'manage expenses', 'view reports', 'manage offers', 'manage reviews', 'manage staff',
+                'manage expenses', 'view reports', 'manage offers', 'manage gallery', 'manage reviews', 'manage staff',
             ],
             'Cashier' => [
                 'view dashboard', 'manage orders', 'view orders', 'manage pos',

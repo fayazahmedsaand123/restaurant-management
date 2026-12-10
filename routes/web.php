@@ -4,8 +4,10 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\ExpenseCategoryController as AdminExpenseCategoryController;
 use App\Http\Controllers\Admin\ExpenseController as AdminExpenseController;
+use App\Http\Controllers\Admin\GalleryImageController as AdminGalleryImageController;
 use App\Http\Controllers\Admin\IngredientController as AdminIngredientController;
 use App\Http\Controllers\Admin\MenuItemController as AdminMenuItemController;
+use App\Http\Controllers\Admin\OfferController as AdminOfferController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
 use App\Http\Controllers\Admin\ReportsController as AdminReportsController;
@@ -192,6 +194,22 @@ Route::middleware('auth')->group(function () {
             Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
             Route::patch('reviews/{review}/status', [AdminReviewController::class, 'updateStatus'])->name('reviews.status');
             Route::delete('reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+        });
+
+        Route::middleware('permission:manage offers')->prefix('offers')->name('offers.')->group(function () {
+            Route::get('/', [AdminOfferController::class, 'index'])->name('index');
+            Route::post('/', [AdminOfferController::class, 'store'])->name('store');
+            Route::post('{offer}', [AdminOfferController::class, 'update'])->name('update');
+            Route::patch('{offer}/status', [AdminOfferController::class, 'updateStatus'])->name('status');
+            Route::delete('{offer}', [AdminOfferController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('permission:manage gallery')->prefix('gallery')->name('gallery.')->group(function () {
+            Route::get('/', [AdminGalleryImageController::class, 'index'])->name('index');
+            Route::post('/', [AdminGalleryImageController::class, 'store'])->name('store');
+            Route::post('{galleryImage}', [AdminGalleryImageController::class, 'update'])->name('update');
+            Route::patch('{galleryImage}/status', [AdminGalleryImageController::class, 'updateStatus'])->name('status');
+            Route::delete('{galleryImage}', [AdminGalleryImageController::class, 'destroy'])->name('destroy');
         });
     });
 });
