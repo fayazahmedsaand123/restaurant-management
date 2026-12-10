@@ -28,10 +28,12 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FamilyOrderController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderShareController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReservationController;
 use Illuminate\Support\Facades\Route;
@@ -47,6 +49,17 @@ Route::get('cart', [CartController::class, 'index'])->name('cart.index');
 Route::get('checkout', [CheckoutController::class, 'create'])->name('checkout.index');
 Route::post('checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('order/{order:order_number}', [OrderController::class, 'show'])->name('order.show');
+Route::post('order/{order:order_number}/email', [OrderShareController::class, 'storePublic'])
+    ->middleware('throttle:10,1')
+    ->name('order.email');
+
+Route::get('family-orders', [FamilyOrderController::class, 'create'])->name('family-orders.create');
+Route::post('family-orders', [FamilyOrderController::class, 'store'])->name('family-orders.store');
+Route::get('family-orders/{token}', [FamilyOrderController::class, 'show'])->name('family-orders.show');
+Route::post('family-orders/{token}/items', [FamilyOrderController::class, 'addItem'])->name('family-orders.items.store');
+Route::delete('family-orders/{token}/items/{item}', [FamilyOrderController::class, 'removeItem'])->name('family-orders.items.destroy');
+Route::post('family-orders/{token}/invite', [FamilyOrderController::class, 'invite'])->name('family-orders.invite');
+Route::post('family-orders/{token}/checkout', [FamilyOrderController::class, 'checkout'])->name('family-orders.checkout');
 
 Route::post('reservations', [ReservationController::class, 'store'])->name('reservations.store');
 Route::post('contact', [ContactController::class, 'store'])->name('contact.store');
@@ -86,6 +99,9 @@ Route::middleware('auth')->group(function () {
         Route::patch('orders/{order}/payment', [AdminOrderController::class, 'updatePayment'])
             ->middleware('permission:manage orders')
             ->name('orders.payment');
+        Route::post('orders/{order}/email', [OrderShareController::class, 'storeAdmin'])
+            ->middleware('permission:manage orders')
+            ->name('orders.email');
 
         Route::middleware('permission:manage menu')->group(function () {
             Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories.index');

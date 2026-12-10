@@ -24,6 +24,7 @@ const navLinks = [
     { label: 'About', type: 'section', href: '/#about', section: 'about' },
     { label: 'Menu', type: 'page', href: '/menu', routeMatch: 'menu.*' },
     { label: 'Gallery', type: 'page', href: '/gallery', routeMatch: 'gallery.*' },
+    { label: 'Family Orders', type: 'page', href: '/family-orders', routeMatch: 'family-orders.*' },
     { label: 'Reservations', type: 'section', href: '/#reservations', section: 'reservations' },
     { label: 'Contact', type: 'section', href: '/#contact', section: 'contact' },
 ];

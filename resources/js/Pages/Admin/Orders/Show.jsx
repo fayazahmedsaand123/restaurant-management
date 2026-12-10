@@ -10,6 +10,7 @@ import {
     Package,
     Phone,
     Save,
+    Send,
 } from 'lucide-react';
 import AuthenticatedLayout from '../../../Layouts/AuthenticatedLayout';
 import StatusBadge from '../../../Components/Admin/StatusBadge';
@@ -27,6 +28,7 @@ export default function OrderShow({ order, statuses = [], paymentStatuses = [], 
 
     const statusForm = useForm({ status: order.status });
     const paymentForm = useForm({ payment_status: order.payment_status });
+    const emailForm = useForm({ recipients: '', message: '' });
 
     useEffect(() => {
         statusForm.setData('status', order.status);
@@ -51,6 +53,22 @@ export default function OrderShow({ order, statuses = [], paymentStatuses = [], 
     const submitPayment = (event) => {
         event.preventDefault();
         paymentForm.patch(route('admin.orders.payment', order.id), { preserveScroll: true });
+    };
+
+    const submitEmail = (event) => {
+        event.preventDefault();
+        const recipients = emailForm.data.recipients
+            .split(/[,\n;]+/)
+            .map((email) => email.trim())
+            .filter(Boolean)
+            .slice(0, 5);
+
+        emailForm
+            .transform((data) => ({ recipients, message: data.message }))
+            .post(route('admin.orders.email', order.id), {
+                preserveScroll: true,
+                onSuccess: () => emailForm.reset(),
+            });
     };
 
     return (
@@ -333,6 +351,52 @@ export default function OrderShow({ order, statuses = [], paymentStatuses = [], 
                                     className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-cream transition hover:bg-brand-dark disabled:opacity-60"
                                 >
                                     <CheckCircle2 size={15} /> Save Payment
+                                </button>
+                            </form>
+
+                            <form
+                                onSubmit={submitEmail}
+                                className="rounded-2xl border border-charcoal/10 bg-white p-5 shadow-sm"
+                            >
+                                <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-charcoal">
+                                    <Mail size={17} className="text-brand" /> Email Receipt
+                                </h3>
+                                <p className="mt-1 text-xs text-charcoal/50">
+                                    Share this order with up to 5 family or friends.
+                                </p>
+                                <textarea
+                                    rows={2}
+                                    value={emailForm.data.recipients}
+                                    onChange={(event) =>
+                                        emailForm.setData('recipients', event.target.value)
+                                    }
+                                    className="mt-3 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2.5 text-sm text-charcoal outline-none transition focus:border-brand"
+                                    placeholder="family@example.com, friend@example.com"
+                                />
+                                {emailForm.errors.recipients && (
+                                    <p className="mt-1.5 text-xs font-medium text-brand">
+                                        {emailForm.errors.recipients}
+                                    </p>
+                                )}
+                                {emailForm.errors['recipients.0'] && (
+                                    <p className="mt-1.5 text-xs font-medium text-brand">
+                                        {emailForm.errors['recipients.0']}
+                                    </p>
+                                )}
+                                <input
+                                    value={emailForm.data.message}
+                                    onChange={(event) =>
+                                        emailForm.setData('message', event.target.value)
+                                    }
+                                    className="mt-2 w-full rounded-xl border border-charcoal/15 bg-white px-3 py-2.5 text-sm text-charcoal outline-none transition focus:border-brand"
+                                    placeholder="Optional message"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={emailForm.processing}
+                                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-charcoal/15 px-4 py-2.5 text-sm font-semibold text-charcoal transition hover:border-brand hover:text-brand disabled:opacity-60"
+                                >
+                                    <Send size={15} /> Send Receipt
                                 </button>
                             </form>
                         </>

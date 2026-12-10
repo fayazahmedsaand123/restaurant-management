@@ -6,6 +6,7 @@ import {
     Plus,
     ShoppingBag,
     Trash2,
+    Users,
 } from 'lucide-react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import PageHeader from '../../Components/Public/PageHeader';
@@ -187,6 +188,12 @@ export default function Cart({ currencySymbol = 'Rs', taxRate = 0 }) {
                                         className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-cream transition hover:bg-brand-dark"
                                     >
                                         Proceed to Checkout <ArrowRight size={16} />
+                                    </Link>
+                                    <Link
+                                        href={route('family-orders.create')}
+                                        className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-charcoal/15 px-6 py-3 text-sm font-semibold text-charcoal transition hover:border-brand hover:text-brand"
+                                    >
+                                        <Users size={16} /> Order with Family & Friends
                                     </Link>
                                 </div>
                             </aside>

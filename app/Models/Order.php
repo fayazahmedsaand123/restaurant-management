@@ -79,4 +79,9 @@ class Order extends Model
     {
         return $this->hasMany(Payment::class);
     }
+
+    public function emailShares(): HasMany
+    {
+        return $this->hasMany(OrderEmailShare::class);
+    }
 }

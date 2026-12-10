@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     CheckCircle2,
@@ -7,6 +7,8 @@ import {
     MapPin,
     Phone,
     Receipt,
+    Send,
+    Users,
 } from 'lucide-react';
 import PublicLayout from '../../Layouts/PublicLayout';
 import PageHeader from '../../Components/Public/PageHeader';
@@ -31,10 +33,31 @@ const statusStyles = {
 export default function OrderConfirmation({ order, currencySymbol = 'Rs' }) {
     const { settings = {}, flash = {} } = usePage().props;
 
+    const shareForm = useForm({
+        recipients: '',
+        message: '',
+    });
+
     const placedAt = new Date(order.order_date).toLocaleString('en-US', {
         dateStyle: 'medium',
         timeStyle: 'short',
     });
+
+    const shareOrder = (event) => {
+        event.preventDefault();
+        const recipients = shareForm.data.recipients
+            .split(/[,\n;]+/)
+            .map((email) => email.trim())
+            .filter(Boolean)
+            .slice(0, 5);
+
+        shareForm
+            .transform((data) => ({ recipients, message: data.message }))
+            .post(route('order.email', order.order_number), {
+                preserveScroll: true,
+                onSuccess: () => shareForm.reset(),
+            });
+    };
 
     return (
         <PublicLayout settings={settings}>
@@ -181,6 +204,67 @@ export default function OrderConfirmation({ order, currencySymbol = 'Rs' }) {
                                     )}
                                 </ul>
                             </div>
+
+                            <form
+                                onSubmit={shareOrder}
+                                className="rounded-2xl border border-charcoal/10 bg-white p-6 shadow-sm"
+                            >
+                                <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-charcoal">
+                                    <Users size={18} className="text-brand" /> Share with Family & Friends
+                                </h3>
+                                <p className="mt-1 text-xs text-charcoal/50">
+                                    Email this order receipt to up to 5 people.
+                                </p>
+
+                                <div className="mt-4 space-y-3">
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-charcoal/45">
+                                            Recipient Emails
+                                        </label>
+                                        <textarea
+                                            rows={2}
+                                            value={shareForm.data.recipients}
+                                            onChange={(event) =>
+                                                shareForm.setData('recipients', event.target.value)
+                                            }
+                                            className="w-full rounded-xl border border-charcoal/15 bg-white px-3.5 py-2.5 text-sm text-charcoal outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                                            placeholder="family@example.com, friend@example.com"
+                                        />
+                                        {shareForm.errors.recipients && (
+                                            <p className="mt-1 text-xs font-medium text-brand">
+                                                {shareForm.errors.recipients}
+                                            </p>
+                                        )}
+                                        {shareForm.errors['recipients.0'] && (
+                                            <p className="mt-1 text-xs font-medium text-brand">
+                                                {shareForm.errors['recipients.0']}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-charcoal/45">
+                                            Message (optional)
+                                        </label>
+                                        <input
+                                            value={shareForm.data.message}
+                                            onChange={(event) =>
+                                                shareForm.setData('message', event.target.value)
+                                            }
+                                            className="w-full rounded-xl border border-charcoal/15 bg-white px-3.5 py-2.5 text-sm text-charcoal outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
+                                            placeholder="Dinner is on the way!"
+                                        />
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={shareForm.processing}
+                                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-charcoal/15 px-4 py-2.5 text-sm font-semibold text-charcoal transition hover:border-brand hover:text-brand disabled:opacity-60"
+                                >
+                                    <Send size={15} />
+                                    {shareForm.processing ? 'Sending...' : 'Email Order'}
+                                </button>
+                            </form>
 
                             <div className="flex flex-col gap-3">
                                 <Link
