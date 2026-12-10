@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\IngredientController as AdminIngredientController
 use App\Http\Controllers\Admin\MenuItemController as AdminMenuItemController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
+use App\Http\Controllers\Admin\ReportsController as AdminReportsController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\RestaurantTableController as AdminRestaurantTableController;
 use App\Http\Controllers\Admin\StockMovementController as AdminStockMovementController;
@@ -152,5 +153,9 @@ Route::middleware('auth')->group(function () {
             Route::post('expense-categories/{category}', [AdminExpenseCategoryController::class, 'update'])->name('expense-categories.update');
             Route::delete('expense-categories/{category}', [AdminExpenseCategoryController::class, 'destroy'])->name('expense-categories.destroy');
         });
+
+        Route::get('reports', [AdminReportsController::class, 'index'])
+            ->middleware('permission:view reports')
+            ->name('reports.index');
     });
 });
