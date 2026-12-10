@@ -24,9 +24,9 @@ class OrderShareController extends Controller
     private function share(Request $request, Order $order, ?int $sentBy): RedirectResponse
     {
         $data = $request->validate([
-            'recipients' => ['required', 'array', 'min:1', 'max:5'],
+            'recipients' => ['required', 'array', 'min:1', 'max:20'],
             'recipients.*' => ['required', 'email', 'max:255'],
-            'message' => ['nullable', 'string', 'max:500'],
+            'message' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $recipients = collect($data['recipients'])

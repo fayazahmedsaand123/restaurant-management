@@ -49,14 +49,13 @@ export default function OrderConfirmation({ order, currencySymbol = 'Rs' }) {
             .split(/[,\n;]+/)
             .map((email) => email.trim())
             .filter(Boolean)
-            .slice(0, 5);
+            .slice(0, 20);
 
-        shareForm
-            .transform((data) => ({ recipients, message: data.message }))
-            .post(route('order.email', order.order_number), {
-                preserveScroll: true,
-                onSuccess: () => shareForm.reset(),
-            });
+        shareForm.transform((data) => ({ recipients, message: data.message }));
+        shareForm.post(route('order.email', order.order_number), {
+            preserveScroll: true,
+            onSuccess: () => shareForm.reset(),
+        });
     };
 
     return (
@@ -213,7 +212,7 @@ export default function OrderConfirmation({ order, currencySymbol = 'Rs' }) {
                                     <Users size={18} className="text-brand" /> Share with Family & Friends
                                 </h3>
                                 <p className="mt-1 text-xs text-charcoal/50">
-                                    Email this order receipt to up to 5 people.
+                                    Email this order receipt to up to 20 people. Separate addresses with commas.
                                 </p>
 
                                 <div className="mt-4 space-y-3">

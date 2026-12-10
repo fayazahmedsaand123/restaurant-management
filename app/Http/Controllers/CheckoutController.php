@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OrderReceiptMail;
 use App\Models\BusinessSetting;
 use App\Models\Customer;
 use App\Models\MenuItem;
@@ -10,6 +11,8 @@ use App\Models\Payment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -132,6 +135,18 @@ class CheckoutController extends Controller
 
             return $order;
         });
+
+        if (! empty($data['email'])) {
+            try {
+                $order->loadMissing(['items', 'customer']);
+                Mail::to($order->customer->email)->send(new OrderReceiptMail($order));
+            } catch (\Throwable $exception) {
+                Log::warning('Order receipt email failed.', [
+                    'order_id' => $order->id,
+                    'error' => $exception->getMessage(),
+                ]);
+            }
+        }
 
         return redirect()
             ->route('order.show', $order->order_number)

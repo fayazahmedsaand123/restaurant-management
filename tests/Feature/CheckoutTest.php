@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\OrderReceiptMail;
 use App\Models\MenuItem;
 use App\Models\Order;
 use Database\Seeders\RestaurantDemoSeeder;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -86,6 +88,24 @@ class CheckoutTest extends TestCase
             'payment_method' => 'cash',
             'status' => 'pending',
         ]);
+    }
+
+    public function test_receipt_is_emailed_when_customer_provides_an_email(): void
+    {
+        Mail::fake();
+
+        $burger = $this->burger();
+
+        $this->post('/checkout', [
+            'order_type' => 'takeaway',
+            'name' => 'Ali Khan',
+            'email' => 'ali@example.com',
+            'phone' => '+92 300 1112223',
+            'payment_method' => 'cash',
+            'items' => [['id' => $burger->id, 'quantity' => 1]],
+        ])->assertRedirect();
+
+        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo('ali@example.com'));
     }
 
     public function test_delivery_orders_require_an_address_and_add_delivery_charge(): void

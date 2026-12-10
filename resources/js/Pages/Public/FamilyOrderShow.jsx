@@ -137,14 +137,13 @@ export default function FamilyOrderShow({
             .split(/[,\n;]+/)
             .map((email) => email.trim())
             .filter(Boolean)
-            .slice(0, 10);
+            .slice(0, 20);
 
-        inviteForm
-            .transform((data) => ({ emails, message: data.message }))
-            .post(route('family-orders.invite', groupOrder.token), {
-                preserveScroll: true,
-                onSuccess: () => inviteForm.reset('emails'),
-            });
+        inviteForm.transform((data) => ({ emails, message: data.message }));
+        inviteForm.post(route('family-orders.invite', groupOrder.token), {
+            preserveScroll: true,
+            onSuccess: () => inviteForm.reset('emails'),
+        });
     };
 
     const placeOrder = (event) => {

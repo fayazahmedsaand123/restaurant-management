@@ -94,7 +94,8 @@ class FamilyOrderEmailTest extends TestCase
             ->assertRedirect(route('order.show', $order->order_number))
             ->assertSessionHas('success');
 
-        Mail::assertSent(OrderReceiptMail::class, 2);
+        Mail::assertSent(OrderReceiptMail::class, 3);
+        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo('ali@example.com'));
         Mail::assertSent(OrderReceiptMail::class, function (OrderReceiptMail $mail) use ($order) {
             return $mail->hasTo('family@example.com')
                 && str_contains($mail->render(), $order->order_number);
@@ -106,6 +107,21 @@ class FamilyOrderEmailTest extends TestCase
         $this->assertNull($share->sent_by);
         $this->assertSame(['family@example.com', 'friend@example.com'], $share->recipients);
         $this->assertSame('Dinner is on the way!', $share->message);
+    }
+
+    public function test_order_receipt_can_be_shared_with_up_to_twenty_people(): void
+    {
+        Mail::fake();
+
+        $order = $this->placeOrder();
+        $recipients = collect(range(1, 20))->map(fn (int $i) => "guest{$i}@example.com")->all();
+
+        $this->post(route('order.email', $order->order_number), [
+            'recipients' => $recipients,
+        ])->assertSessionHas('success');
+
+        $this->assertCount(20, OrderEmailShare::query()->firstOrFail()->recipients);
+        Mail::assertSent(OrderReceiptMail::class, fn (OrderReceiptMail $mail) => $mail->hasTo('guest20@example.com'));
     }
 
     public function test_admin_can_email_an_order_receipt_and_permissions_are_enforced(): void

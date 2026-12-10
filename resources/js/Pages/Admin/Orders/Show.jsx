@@ -61,14 +61,13 @@ export default function OrderShow({ order, statuses = [], paymentStatuses = [], 
             .split(/[,\n;]+/)
             .map((email) => email.trim())
             .filter(Boolean)
-            .slice(0, 5);
+            .slice(0, 20);
 
-        emailForm
-            .transform((data) => ({ recipients, message: data.message }))
-            .post(route('admin.orders.email', order.id), {
-                preserveScroll: true,
-                onSuccess: () => emailForm.reset(),
-            });
+        emailForm.transform((data) => ({ recipients, message: data.message }));
+        emailForm.post(route('admin.orders.email', order.id), {
+            preserveScroll: true,
+            onSuccess: () => emailForm.reset(),
+        });
     };
 
     return (
@@ -362,7 +361,7 @@ export default function OrderShow({ order, statuses = [], paymentStatuses = [], 
                                     <Mail size={17} className="text-brand" /> Email Receipt
                                 </h3>
                                 <p className="mt-1 text-xs text-charcoal/50">
-                                    Share this order with up to 5 family or friends.
+                                    Share this order with up to 20 family or friends. Separate addresses with commas.
                                 </p>
                                 <textarea
                                     rows={2}

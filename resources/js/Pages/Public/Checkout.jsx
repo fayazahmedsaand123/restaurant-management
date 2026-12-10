@@ -64,7 +64,8 @@ export default function Checkout({
         form.transform((data) => ({
             ...data,
             items: items.map((item) => ({ id: item.id, quantity: item.qty })),
-        })).post(route('checkout.store'), {
+        }));
+        form.post(route('checkout.store'), {
             onSuccess: () => clear(),
         });
     };

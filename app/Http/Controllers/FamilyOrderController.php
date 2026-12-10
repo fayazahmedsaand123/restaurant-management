@@ -236,9 +236,9 @@ class FamilyOrderController extends Controller
         $groupOrder = $this->openGroupOrder($token);
 
         $data = $request->validate([
-            'emails' => ['required', 'array', 'min:1', 'max:10'],
+            'emails' => ['required', 'array', 'min:1', 'max:20'],
             'emails.*' => ['required', 'email', 'max:255'],
-            'message' => ['nullable', 'string', 'max:500'],
+            'message' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $emails = collect($data['emails'])

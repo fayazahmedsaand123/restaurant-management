@@ -33,6 +33,7 @@ class FamilyOrderInviteMail extends Mailable
     {
         return new Content(
             view: 'emails.family-order-invite',
+            text: 'emails.family-order-invite-text',
             with: [
                 'groupOrder' => $this->groupOrder,
                 'inviteUrl' => $this->inviteUrl,

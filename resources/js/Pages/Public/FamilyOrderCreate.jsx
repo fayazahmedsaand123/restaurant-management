@@ -50,7 +50,8 @@ export default function FamilyOrderCreate({
         form.transform((data) => ({
             ...data,
             items: items.map((item) => ({ id: item.id, quantity: item.qty })),
-        })).post(route('family-orders.store'), {
+        }));
+        form.post(route('family-orders.store'), {
             onSuccess: () => clear(),
         });
     };

@@ -32,6 +32,7 @@ class OrderReceiptMail extends Mailable
     {
         return new Content(
             view: 'emails.orders.receipt',
+            text: 'emails.orders.receipt-text',
             with: [
                 'order' => $this->order,
                 'personalMessage' => $this->personalMessage,
