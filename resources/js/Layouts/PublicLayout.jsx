@@ -15,6 +15,7 @@ import {
     X,
 } from 'lucide-react';
 import { useCart } from '../Contexts/CartContext';
+import { asset } from '../lib/utils';
 
 const sectionIds = ['home', 'about', 'reservations', 'contact'];
 
@@ -41,6 +42,7 @@ export default function PublicLayout({ settings = {}, children }) {
     const { url } = usePage();
 
     const name = settings.restaurant_name || 'Saffron House';
+    const logo = asset(settings.logo) || '/assets/images/logo/logo.svg';
     const onHome = url === '/' || url.startsWith('/?');
 
     useEffect(() => {
@@ -73,7 +75,7 @@ export default function PublicLayout({ settings = {}, children }) {
                 <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
                     <a href="#home" className="flex items-center gap-3">
                         <img
-                            src="/assets/images/logo/logo.svg"
+                            src={logo}
                             alt={`${name} logo`}
                             className="h-10 w-10"
                             width="40"
@@ -194,7 +196,7 @@ export default function PublicLayout({ settings = {}, children }) {
                     <div>
                         <div className="flex items-center gap-3">
                             <img
-                                src="/assets/images/logo/logo.svg"
+                                src={logo}
                                 alt={`${name} logo`}
                                 className="h-10 w-10"
                                 width="40"

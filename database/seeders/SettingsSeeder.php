@@ -15,6 +15,7 @@ class SettingsSeeder extends Seeder
             ['key' => 'email', 'value' => 'hello@saffronhouse.test', 'group' => 'contact'],
             ['key' => 'phone', 'value' => '+92 300 0000000', 'group' => 'contact'],
             ['key' => 'address', 'value' => '12 Gourmet Avenue, Lahore', 'group' => 'contact'],
+            ['key' => 'logo', 'value' => 'assets/images/logo/logo.svg', 'group' => 'general'],
             ['key' => 'currency', 'value' => 'PKR', 'group' => 'general'],
             ['key' => 'currency_symbol', 'value' => 'Rs', 'group' => 'general'],
             ['key' => 'tax_rate', 'value' => '5', 'group' => 'finance'],

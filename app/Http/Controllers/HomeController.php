@@ -19,7 +19,7 @@ class HomeController extends Controller
             ->whereIn('key', [
                 'restaurant_name', 'tagline', 'email', 'phone', 'address',
                 'opening_hours', 'currency', 'currency_symbol', 'facebook',
-                'instagram', 'twitter', 'youtube', 'google_map',
+                'instagram', 'twitter', 'youtube', 'google_map', 'logo',
                 'homepage_hero_title', 'homepage_hero_subtitle',
                 'about_title', 'about_text',
             ])

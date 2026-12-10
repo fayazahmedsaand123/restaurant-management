@@ -14,11 +14,13 @@ use App\Http\Controllers\Admin\ReportsController as AdminReportsController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\RestaurantTableController as AdminRestaurantTableController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\Staff\AttendanceController as AdminAttendanceController;
 use App\Http\Controllers\Admin\Staff\SalaryController as AdminSalaryController;
 use App\Http\Controllers\Admin\Staff\StaffController as AdminStaffController;
 use App\Http\Controllers\Admin\StockMovementController as AdminStockMovementController;
 use App\Http\Controllers\Admin\SupplierController as AdminSupplierController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -210,6 +212,18 @@ Route::middleware('auth')->group(function () {
             Route::post('{galleryImage}', [AdminGalleryImageController::class, 'update'])->name('update');
             Route::patch('{galleryImage}/status', [AdminGalleryImageController::class, 'updateStatus'])->name('status');
             Route::delete('{galleryImage}', [AdminGalleryImageController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('permission:manage settings')->group(function () {
+            Route::get('settings', [AdminSettingsController::class, 'index'])->name('settings.index');
+            Route::post('settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+        });
+
+        Route::middleware('permission:manage users')->group(function () {
+            Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+            Route::post('users', [AdminUserController::class, 'store'])->name('users.store');
+            Route::patch('users/{user}', [AdminUserController::class, 'update'])->name('users.update');
+            Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
         });
     });
 });
