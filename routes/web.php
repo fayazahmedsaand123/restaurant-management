@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\ExpenseCategoryController as AdminExpenseCategoryController;
 use App\Http\Controllers\Admin\ExpenseController as AdminExpenseController;
 use App\Http\Controllers\Admin\IngredientController as AdminIngredientController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
 use App\Http\Controllers\Admin\ReportsController as AdminReportsController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\RestaurantTableController as AdminRestaurantTableController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\StockMovementController as AdminStockMovementController;
 use App\Http\Controllers\Admin\SupplierController as AdminSupplierController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -157,5 +159,19 @@ Route::middleware('auth')->group(function () {
         Route::get('reports', [AdminReportsController::class, 'index'])
             ->middleware('permission:view reports')
             ->name('reports.index');
+
+        Route::middleware('permission:manage customers')->group(function () {
+            Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+            Route::post('customers', [AdminCustomerController::class, 'store'])->name('customers.store');
+            Route::get('customers/{customer}', [AdminCustomerController::class, 'show'])->name('customers.show');
+            Route::post('customers/{customer}', [AdminCustomerController::class, 'update'])->name('customers.update');
+            Route::delete('customers/{customer}', [AdminCustomerController::class, 'destroy'])->name('customers.destroy');
+        });
+
+        Route::middleware('permission:manage reviews')->group(function () {
+            Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+            Route::patch('reviews/{review}/status', [AdminReviewController::class, 'updateStatus'])->name('reviews.status');
+            Route::delete('reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+        });
     });
 });
