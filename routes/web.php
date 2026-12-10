@@ -4,9 +4,11 @@ use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\IngredientController as AdminIngredientController;
 use App\Http\Controllers\Admin\MenuItemController as AdminMenuItemController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PurchaseController as AdminPurchaseController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\RestaurantTableController as AdminRestaurantTableController;
 use App\Http\Controllers\Admin\StockMovementController as AdminStockMovementController;
+use App\Http\Controllers\Admin\SupplierController as AdminSupplierController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -116,6 +118,24 @@ Route::middleware('auth')->group(function () {
             Route::post('inventory/ingredients/{ingredient}', [AdminIngredientController::class, 'update'])->name('inventory.ingredients.update');
             Route::delete('inventory/ingredients/{ingredient}', [AdminIngredientController::class, 'destroy'])->name('inventory.ingredients.destroy');
             Route::post('inventory/ingredients/{ingredient}/stock', [AdminIngredientController::class, 'recordStock'])->name('inventory.ingredients.stock');
+        });
+
+        Route::middleware('permission:manage suppliers')->group(function () {
+            Route::get('suppliers', [AdminSupplierController::class, 'index'])->name('suppliers.index');
+            Route::post('suppliers', [AdminSupplierController::class, 'store'])->name('suppliers.store');
+            Route::post('suppliers/{supplier}', [AdminSupplierController::class, 'update'])->name('suppliers.update');
+            Route::delete('suppliers/{supplier}', [AdminSupplierController::class, 'destroy'])->name('suppliers.destroy');
+        });
+
+        Route::middleware('permission:manage purchases')->group(function () {
+            Route::get('purchases', [AdminPurchaseController::class, 'index'])->name('purchases.index');
+            Route::get('purchases/create', [AdminPurchaseController::class, 'create'])->name('purchases.create');
+            Route::post('purchases', [AdminPurchaseController::class, 'store'])->name('purchases.store');
+            Route::get('purchases/{purchase}', [AdminPurchaseController::class, 'show'])->name('purchases.show');
+            Route::post('purchases/{purchase}/receive', [AdminPurchaseController::class, 'receive'])->name('purchases.receive');
+            Route::post('purchases/{purchase}/cancel', [AdminPurchaseController::class, 'cancel'])->name('purchases.cancel');
+            Route::post('purchases/{purchase}/payment', [AdminPurchaseController::class, 'updatePayment'])->name('purchases.payment');
+            Route::delete('purchases/{purchase}', [AdminPurchaseController::class, 'destroy'])->name('purchases.destroy');
         });
     });
 });

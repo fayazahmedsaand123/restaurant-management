@@ -12,10 +12,16 @@ class Purchase extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_RECEIVED = 'received';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
     protected $fillable = [
         'purchase_number', 'supplier_id', 'purchase_date', 'subtotal', 'tax',
-        'discount', 'total', 'paid_amount', 'payment_status', 'notes',
-        'created_by',
+        'discount', 'total', 'paid_amount', 'payment_status', 'status',
+        'received_at', 'notes', 'created_by',
     ];
 
     protected $casts = [
@@ -25,6 +31,7 @@ class Purchase extends Model
         'discount' => 'decimal:2',
         'total' => 'decimal:2',
         'paid_amount' => 'decimal:2',
+        'received_at' => 'datetime',
     ];
 
     public function supplier(): BelongsTo

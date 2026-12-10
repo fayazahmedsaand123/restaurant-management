@@ -6,6 +6,7 @@ const orderStyles = {
     served: 'bg-teal-100 text-teal-700',
     completed: 'bg-green-100 text-green-700',
     approved: 'bg-green-100 text-green-700',
+    received: 'bg-green-100 text-green-700',
     rejected: 'bg-red-100 text-red-700',
     cancelled: 'bg-red-100 text-red-700',
 };
