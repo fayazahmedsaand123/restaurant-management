@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\ExpenseCategoryController as AdminExpenseCategoryController;
+use App\Http\Controllers\Admin\ExpenseController as AdminExpenseController;
 use App\Http\Controllers\Admin\IngredientController as AdminIngredientController;
 use App\Http\Controllers\Admin\MenuItemController as AdminMenuItemController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -136,6 +138,19 @@ Route::middleware('auth')->group(function () {
             Route::post('purchases/{purchase}/cancel', [AdminPurchaseController::class, 'cancel'])->name('purchases.cancel');
             Route::post('purchases/{purchase}/payment', [AdminPurchaseController::class, 'updatePayment'])->name('purchases.payment');
             Route::delete('purchases/{purchase}', [AdminPurchaseController::class, 'destroy'])->name('purchases.destroy');
+        });
+
+        Route::middleware('permission:manage expenses')->group(function () {
+            Route::get('expenses', [AdminExpenseController::class, 'index'])->name('expenses.index');
+            Route::get('expenses/create', [AdminExpenseController::class, 'create'])->name('expenses.create');
+            Route::post('expenses', [AdminExpenseController::class, 'store'])->name('expenses.store');
+            Route::get('expenses/{expense}/edit', [AdminExpenseController::class, 'edit'])->name('expenses.edit');
+            Route::post('expenses/{expense}', [AdminExpenseController::class, 'update'])->name('expenses.update');
+            Route::delete('expenses/{expense}', [AdminExpenseController::class, 'destroy'])->name('expenses.destroy');
+
+            Route::post('expense-categories', [AdminExpenseCategoryController::class, 'store'])->name('expense-categories.store');
+            Route::post('expense-categories/{category}', [AdminExpenseCategoryController::class, 'update'])->name('expense-categories.update');
+            Route::delete('expense-categories/{category}', [AdminExpenseCategoryController::class, 'destroy'])->name('expense-categories.destroy');
         });
     });
 });

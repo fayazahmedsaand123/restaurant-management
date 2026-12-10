@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             RestaurantDemoSeeder::class,
             InventoryDemoSeeder::class,
+            ExpenseDemoSeeder::class,
         ]);
     }
 }

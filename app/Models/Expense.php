@@ -11,6 +11,8 @@ class Expense extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const PAYMENT_METHODS = ['cash', 'card', 'bank_transfer', 'online', 'cheque'];
+
     protected $fillable = [
         'expense_category_id', 'title', 'amount', 'payment_method',
         'expense_date', 'description', 'attachment', 'created_by',

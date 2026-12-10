@@ -15,6 +15,7 @@ import {
     Truck,
     User,
     UtensilsCrossed,
+    Wallet,
     X,
 } from 'lucide-react';
 
@@ -116,6 +117,18 @@ const sections = [
                 match: 'admin.purchases.*',
                 icon: ShoppingCart,
                 permission: 'manage purchases',
+            },
+        ],
+    },
+    {
+        label: 'Finance',
+        items: [
+            {
+                label: 'Expenses',
+                routeName: 'admin.expenses.index',
+                match: 'admin.expenses.*',
+                icon: Wallet,
+                permission: 'manage expenses',
             },
         ],
     },
