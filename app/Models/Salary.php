@@ -10,6 +10,15 @@ class Salary extends Model
 {
     use HasFactory;
 
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_PAID = 'paid';
+
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_PAID,
+    ];
+
     protected $fillable = [
         'staff_id', 'month', 'year', 'basic', 'allowances', 'deductions',
         'net_salary', 'paid_on', 'status', 'notes',

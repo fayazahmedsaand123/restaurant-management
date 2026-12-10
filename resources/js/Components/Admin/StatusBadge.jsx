@@ -25,10 +25,25 @@ const stockStyles = {
     waste: 'bg-red-100 text-red-700',
 };
 
+const attendanceStyles = {
+    present: 'bg-green-100 text-green-700',
+    absent: 'bg-red-100 text-red-700',
+    late: 'bg-amber-100 text-amber-700',
+    half_day: 'bg-blue-100 text-blue-700',
+    leave: 'bg-purple-100 text-purple-700',
+};
+
+const salaryStyles = {
+    pending: 'bg-amber-100 text-amber-700',
+    paid: 'bg-green-100 text-green-700',
+};
+
 const stylesByType = {
     order: orderStyles,
     payment: paymentStyles,
     stock: stockStyles,
+    attendance: attendanceStyles,
+    salary: salaryStyles,
 };
 
 export default function StatusBadge({ status, type = 'order' }) {

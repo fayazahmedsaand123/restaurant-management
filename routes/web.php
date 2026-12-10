@@ -12,6 +12,9 @@ use App\Http\Controllers\Admin\ReportsController as AdminReportsController;
 use App\Http\Controllers\Admin\ReservationController as AdminReservationController;
 use App\Http\Controllers\Admin\RestaurantTableController as AdminRestaurantTableController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\Staff\AttendanceController as AdminAttendanceController;
+use App\Http\Controllers\Admin\Staff\SalaryController as AdminSalaryController;
+use App\Http\Controllers\Admin\Staff\StaffController as AdminStaffController;
 use App\Http\Controllers\Admin\StockMovementController as AdminStockMovementController;
 use App\Http\Controllers\Admin\SupplierController as AdminSupplierController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -109,6 +112,23 @@ Route::middleware('auth')->group(function () {
             Route::post('tables/{table}', [AdminRestaurantTableController::class, 'update'])->name('tables.update');
             Route::patch('tables/{table}/status', [AdminRestaurantTableController::class, 'updateStatus'])->name('tables.status');
             Route::delete('tables/{table}', [AdminRestaurantTableController::class, 'destroy'])->name('tables.destroy');
+        });
+
+        Route::middleware('permission:manage staff')->prefix('staff')->name('staff.')->group(function () {
+            Route::get('attendance', [AdminAttendanceController::class, 'index'])->name('attendance.index');
+            Route::post('attendance', [AdminAttendanceController::class, 'store'])->name('attendance.store');
+            Route::delete('attendance/{attendance}', [AdminAttendanceController::class, 'destroy'])->name('attendance.destroy');
+
+            Route::get('salaries', [AdminSalaryController::class, 'index'])->name('salaries.index');
+            Route::post('salaries/generate', [AdminSalaryController::class, 'generate'])->name('salaries.generate');
+            Route::post('salaries/{salary}', [AdminSalaryController::class, 'update'])->name('salaries.update');
+            Route::delete('salaries/{salary}', [AdminSalaryController::class, 'destroy'])->name('salaries.destroy');
+
+            Route::get('/', [AdminStaffController::class, 'index'])->name('index');
+            Route::post('/', [AdminStaffController::class, 'store'])->name('store');
+            Route::post('{staff}', [AdminStaffController::class, 'update'])->name('update');
+            Route::patch('{staff}/status', [AdminStaffController::class, 'updateStatus'])->name('status');
+            Route::delete('{staff}', [AdminStaffController::class, 'destroy'])->name('destroy');
         });
 
         Route::get('inventory/movements', [AdminStockMovementController::class, 'index'])
